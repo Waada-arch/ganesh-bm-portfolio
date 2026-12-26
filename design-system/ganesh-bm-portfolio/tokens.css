@@ -1,0 +1,49 @@
+/* Warm Signal — design tokens for the Ganesh BM portfolio.
+   Source of truth for runtime values is src/styles/base.css :root.
+   Keep this file in sync when the palette or type scale changes. */
+:root {
+  /* Paper & ink */
+  --paper: #ece7dd;
+  --paper-bright: #f7f2e9;
+  --paper-soft: #f2ede4;
+  --paper-deep: #e4ddd0;
+  --ink: #121110;
+  --ink-2: #1b1917;
+  --ink-soft: #3f3a34;
+  --muted: #6c645a;
+  --muted-2: #93897c;
+  --line: rgba(18, 17, 16, 0.14);
+  --line-strong: rgba(18, 17, 16, 0.28);
+
+  /* Signal accents */
+  --coral: #ff5a2c;
+  --coral-deep: #d33d11;
+  --coral-soft: #ffb596;
+  --violet: #5b4bff;
+  --teal: #2ee6d6;
+
+  /* Night interludes (AI & ML, AI Agents, footer) */
+  --night: #0c0c11;
+  --night-2: #131219;
+  --night-3: #1a1922;
+  --night-text: #f2ede4;
+  --night-muted: rgba(242, 237, 228, 0.64);
+  --night-faint: rgba(242, 237, 228, 0.42);
+  --night-line: rgba(242, 237, 228, 0.14);
+  --night-line-strong: rgba(242, 237, 228, 0.28);
+
+  /* Type */
+  --font-display: "Syne Variable", "Syne", "Trebuchet MS", sans-serif;
+  --font-body: "Space Grotesk Variable", "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Layout & motion */
+  --container: 1440px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --radius-lg: 28px;
+  --radius-md: 22px;
+  --radius-sm: 14px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+}

@@ -1,0 +1,41 @@
+id,area,feature,priority,in_reference,in_replica,status,notes
+F01,Brand,Original art direction (Warm Signal) distinct from reference,must,no,yes,done,"Bone paper / ink / vermilion / violet / teal; night interludes"
+F02,Brand,Original logo monogram + favicon + OG image + apple touch icon,must,partial,yes,done,"public/favicon.svg, og-image.jpg (1200x630), apple-touch-icon.png (180x180)"
+F03,Intro,Curtain preloader on first visit,must,yes,yes,done,"~3s GSAP counter + slide-up; Preloader.tsx"
+F04,Intro,Intro skipped under prefers-reduced-motion and repeat visits,should,no,yes,done,"sessionStorage gbm-intro-seen"
+F05,Intro,Scroll locked during intro and unlocked after,must,no,yes,done,"body.is-loading / html.is-locked"
+F06,Navigation,Fixed header with section nav + Resume CTA,should,yes,yes,done,Header.tsx; nav visible >=1200px
+F07,Navigation,Full-screen numbered menu overlay,must,yes,yes,done,MenuOverlay.tsx; 10 links
+F08,Navigation,Menu focus trap + Esc + focus restore,must,no,yes,done,"Tab/Shift+Tab wrap, aria-expanded/aria-hidden"
+F09,Navigation,Smooth anchor scroll with header offset + deep links,must,yes,yes,done,"Lenis scrollToTarget(-64), history.replaceState"
+F10,Navigation,Skip-to-content link + visible focus styles,must,no,yes,done,base.css
+F11,Hero,Custom WebGL liquid-orb shader hero,must,yes,yes,done,"HeroScene.tsx async chunk; HeroFallback.tsx if no WebGL"
+F12,Hero,Typographic H1 + role marquee + stats,must,n/a,yes,done,"H1, marquee, 3 stats (5 eligible repos / 2 live AI demos / 3 roles)"
+F13,Hero,Hero animations respect reduced motion,must,no,yes,done,"CSS + JS checks"
+F14,Content,About Me section,must,yes,yes,done,About.tsx
+F15,Content,Technical Skills section (9 groups),must,no,yes,done,Skills.tsx
+F16,Content,AI & Machine Learning night section with animated canvas,must,no,yes,done,AIML.tsx lazy canvas pauses off-screen
+F17,Content,AI Agent Development interactive loop + pipeline,must,no,yes,done,"AIAgents.tsx 5 phases, 4 steps, autoplay pause/manual"
+F18,Content,Work Experience section from resume,must,yes,yes,done,"Experience.tsx 3 roles"
+F19,Content,Education + certifications + achievements,must,no,yes,done,Education.tsx
+F20,Content,Contact section with mailto / phone / LinkedIn / GitHub,must,yes,yes,done,Contact.tsx
+F21,Content,Copy-email with clipboard + aria-live confirmation + reset,should,no,yes,done,"Clipboard API w/ fallback message"
+F22,Content,Résumé link + downloadable PDF,must,no,yes,done,"public/resume/Ganesh_BM_Resume.pdf (HEAD 200)"
+F23,Projects,3 featured case studies with real screenshots,must,yes,yes,done,"TrafficSense AI, Flying AI Learning Villa, Bioverse Nexus"
+F24,Projects,Case-study dialog with gallery/stack/links + focus handling,must,no,yes,done,"native dialog, Esc/backdrop/close, scroll lock, focus restore"
+F25,Projects,Original generated covers for projects without screenshots,should,no,yes,done,"bioverse-cover.svg, house-price-cover.svg via generate-covers.mjs"
+F26,GitHub,Dynamic GitHub Projects section (load + refresh),must,no,yes,done,"useGitHub.ts -> GET /api/github-projects"
+F27,GitHub,Server-side proxy; no tokens in browser bundle,must,n/a,yes,done,"netlify/functions/github-projects.mts"
+F28,GitHub,Eligibility rules exclude v/empty/forks/code-only/duplicates/portfolio,must,n/a,yes,done,"shared/github-core.mjs; 5 eligible"
+F29,GitHub,Language filter pills + show more/less,should,no,yes,done,GitHubProjects.tsx
+F30,GitHub,Graceful fallback to bundled snapshot + retry notice,must,n/a,yes,done,"github-fallback.json; fallback UI verified"
+F31,SEO,Prerendered static HTML in dist/index.html,must,n/a,yes,done,scripts/prerender.mjs
+F32,SEO,Title/description/canonical/OG/Twitter/JSON-LD/robots/sitemap/manifest,must,yes,yes,done,index.html + public/
+F33,SEO,Person JSON-LD structured data,should,no,yes,done,index.html
+F34,A11y,Alt text, labels, single H1, landmarks, no duplicate ids,must,no,yes,done,95-check smoke test
+F35,A11y,prefers-reduced-motion disables non-essential motion,must,no,yes,done,"Intro, orb, reveals, agent autoplay, canvas"
+F36,Responsive,No horizontal overflow at 375/768/1024/1440,must,partial,yes,done,smoke test
+F37,Responsive,Mobile menu fits 375px viewport,should,no,yes,done,smoke test + screenshot
+F38,Performance,Lazy WebGL chunk + split CSS + self-hosted latin fonts,must,no,yes,done,"index JS 456KB (149.5 gzip); HeroScene async 881KB (238 gzip)"
+F39,Docs,README + recon + feature matrix + design system,should,no,yes,done,README.md / replica/ / design-system/
+F40,Reference,Named awards / sound-on prompt / cookie banner,not-applicable,yes,no,intentional,"Omitted: no borrowed awards, no audio, no analytics"
