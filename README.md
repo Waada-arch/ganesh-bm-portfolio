@@ -120,7 +120,7 @@ Copy `.env.example` to `.env` if you want a local token. `.env*` is gitignored e
    - empty repositories, forks, and "code-only" repositories (no description/readme/topics) are excluded;
    - duplicates (e.g. renamed copies) are collapsed.
 3. Merges curated, résumé-verified presentation details from `shared/curated-projects.mjs` onto the matching repositories and sorts featured case studies first.
-4. Returns JSON with `projects`, `total`, `featured`, `library`, `username`, `syncedAt` and `source: "github"`. Responses are cached at Netlify's edge (`s-maxage=300, stale-while-revalidate=86400`), so new eligible repositories appear on refresh without a rebuild.
+4. Returns JSON shaped like `{ username, syncedAt, rateRemaining, authenticated, count, featuredCount, libraryCount, projects: [...] }`. Responses are cached at Netlify's edge (`s-maxage=300, stale-while-revalidate=86400`), so new eligible repositories appear on refresh without a rebuild.
 
 The browser (`src/hooks/useGitHub.ts`) calls the function on mount and on **Refresh**, and keeps the API URL relative — there are no tokens or GitHub credentials in client code. If the function fails or the network is unavailable, the UI keeps the last successful snapshot (`src/data/github-fallback.json`, refreshed on every build) and shows a "Showing the last synced snapshot" notice with **Try again**.
 
@@ -176,7 +176,7 @@ Netlify project `ganeshbm-portfolio` (team `superu`) builds from this repository
 - Headers: immutable caching for `/assets/*`, a week of caching for `/projects/*`, inline disposition for the résumé PDF, `nosniff` / `SAMEORIGIN` / strict referrer / restrictive permissions policy site-wide.
 - SPA fallback: `/* → /index.html 200` (the function path `/api/github-projects` is matched first by Netlify).
 
-To ship from a clean clone: push/commit, let Netlify build, then confirm `https://ganeshbm-portfolio.netlify.app/api/github-projects` returns `"source":"github"` and run the live smoke test above.
+To ship from a clean clone: push/commit and build from `netlify.toml` (the Netlify UI build runs `npm run build` and bundles `netlify/functions`). From the command line, `npx netlify-cli deploy --prod --dir=dist --functions=netlify/functions` publishes the local build byte-for-byte, including the prerendered HTML. Note that the Netlify MCP `deploy-site` helper only uploads the static directory — it does not bundle the function or apply `netlify.toml` headers — so use the CLI or a Git-connected build for full deployments. After any deploy, confirm `https://ganeshbm-portfolio.netlify.app/api/github-projects` returns the 5 projects with `count: 5` and run the live smoke test above.
 
 ## Manual actions & known limitations
 
