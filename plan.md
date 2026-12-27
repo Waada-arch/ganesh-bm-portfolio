@@ -93,26 +93,26 @@ Everything in the visual layer (hero orb, editorial sections, Warm Signal palett
 /classic  ──► existing static 2D portfolio (fallback / reduced-motion / no-WebGL / "classic view")
 ```
 
-**Six world stops** (reached by wheel, touch, keyboard, menu, or route dots):
+**Six world stops** (reached by wheel, touch, keyboard, menu, or route dots) — **Karnataka journey: Bengaluru → Mysuru** (decided):
 
 | # | Stop (`data-title`) | World zone | Cinematic stripe title | HUD content (from résumé only) | Covers sections |
 |---|---|---|---|---|---|
 | 00 | — | Preloader | `000 → 100` scooter ride | START + hint + proof strip | — |
-| 01 | `home` | Riverside promenade, avatar at the railing overlooking the skyline | **GANESH BM** — *creative AI/ML engineer* | role line, 1-line pitch, availability, buttons: View Work · Résumé · GitHub | Hero / Introduction |
-| 02 | `about` | Palace garden courtyard (avatar walks in) | *Engineer, builder, curious mind* | short bio, location Bengaluru, 3 facts, "what I value" | About Me |
-| 03 | `craft` | Tech corridor / observatory terrace | *Tools for thinking machines* | 9 skill groups as floating cards; AI & ML capabilities; interactive 5-phase agent loop + 4-step pipeline | Technical Skills · AI & ML · AI Agent Development |
-| 04 | `record` | Metro bridge / clock tower plaza | *Built in the real world* | 3 experience entries; 2 degrees; certifications; achievements | Work Experience · Education |
-| 05 | `work` | Open plaza with large framed project screens; scooter parked | *Selected work* | 3 featured case studies (open dialog with gallery, stack, demo/repo links) + live GitHub library (status, refresh, language filters, 2 cards + CTA, fallback) | Featured Projects · GitHub Projects |
-| 06 | `contact` | Rooftop at dusk; city lights + departing scooter | *Let's build the next thing* | copy-email (aria-live), mailto, phone, LinkedIn, GitHub, résumé CTA | Contact |
+| 01 | `home` | **Bengaluru** riverside promenade — avatar at the balustrade looking across the river to a Vidhana Soudha–style domed landmark, palace turrets, glass towers, metro viaduct, golden-hour sky | **GANESH BM** — *creative AI/ML engineer* | role line, 1-line pitch, availability, buttons: View Work · Résumé · GitHub | Hero / Introduction |
+| 02 | `about` | **Bengaluru** — Cubbon-style garden courtyard with palace turrets behind | *Engineer, builder, curious mind* | short bio, location Bengaluru, 3 facts, "what I value" | About Me |
+| 03 | `craft` | **Bengaluru** — tech corridor / observatory terrace with glass towers and a passing metro | *Tools for thinking machines* | 9 skill groups as floating cards; AI & ML capabilities; interactive 5-phase agent loop + 4-step pipeline | Technical Skills · AI & ML · AI Agent Development |
+| 04 | `record` | Transition to **Mysuru** — Chamundi Hills silhouette, palace gateway, clock tower plaza at golden hour | *Built in the real world* | 3 experience entries; 2 degrees; certifications; achievements | Work Experience · Education |
+| 05 | `work` | **Mysuru** — Mysore Palace forecourt & gardens; illuminated Indo-Saracenic palace, domes, arches, fountains, scooter parked | *Selected work* | 3 featured case studies (open dialog with gallery, stack, demo/repo links) + live GitHub library (status, refresh, language filters, 2 cards + CTA, fallback) | Featured Projects · GitHub Projects |
+| 06 | `contact` | **Mysuru** rooftop at dusk — palace lit with Dasara-style warm bulbs, Chamundi Hills dark against a violet sky, departing scooter | *Let's build the next thing* | copy-email (aria-live), mailto, phone, LinkedIn, GitHub, résumé CTA | Contact |
 
-**Four acts (route emblems, bottom-left)** — like the reference's 4 region icons:
+**Four acts (route emblems, bottom-left)** — like the reference's 4 region icons, now labelled **Bengaluru → Mysuru**:
 
-| Act code | Emblem (original SVG) | Stops | Reference analogue |
-|---|---|---|---|
-| `act-home` | Lotus / circuit mark | 01 Home, 02 About | `fr` home |
-| `act-craft` | Spark / node mark | 03 Craft (Skills · AI/ML · Agents) | `frlux` about/skills |
-| `act-proof` | Tower / flag mark | 04 Track record, 05 Work (Projects · GitHub) | `luxbe` projects |
-| `act-close` | Paper plane mark | 06 Contact | `befr` contact |
+| Act code | Emblem (original SVG) | City | Stops | Reference analogue |
+|---|---|---|---|---|
+| `act-bengaluru` | Lotus / circuit mark | Bengaluru | 01 Home, 02 About | `fr` home |
+| `act-craft` | Spark / node mark | Bengaluru | 03 Craft (Skills · AI/ML · Agents) | `frlux` about/skills |
+| `act-mysuru` | Palace dome / flag mark | Mysuru | 04 Track record, 05 Work (Projects · GitHub) | `luxbe` projects |
+| `act-close` | Paper plane mark | Mysuru | 06 Contact | `befr` contact |
 
 Route dots jump to the act with a camera fly-through + transition texture wipe; the journey itself is a continuous scroll where stops 02 → 06 are sequential (wheel/touch/keyboard advances).
 
@@ -332,16 +332,19 @@ Install command example (after you confirm): `npx skills add devmartinese/awwwar
 
 ---
 
-## 9. Decisions I need from you (defaults in bold)
+## 9. Decisions
 
-1. **World theme:** **A) Pastel golden-hour Bengaluru** (Vidhana Soudha-style dome, palace turrets, metro, tech towers) vs B) Paris-like city to match reference literally. → I recommend **A**.
-2. **Preloader award strip:** **A) Replace with Ganesh's real proof badges** (no fake awards) vs B) remove the strip. → I recommend **A**.
-3. **Title lockup:** **"GANESH BM — creative AI/ML engineer"** vs "GANESH BM — AI/ML engineer & AI agent developer". → I recommend the first (matches the reference rhythm).
-4. **Old Warm Signal site:** **keep as `/classic` fallback + branch `clone-3d`**, production stays live until you approve the clone. OK?
-5. **Audio:** royalty-free ambient track + SFX, starts after START, toggle on the rail. OK?
-6. **Avatar:** Ready Player Me avatar styled as Ganesh (generic stylised; send a photo if you want closer likeness) vs Blender-built low-poly character. → I recommend RPM-look with Blender polish; send me a headshot if you want it personalised.
-7. **Install Blender + MCP for Blender now?** (link above) and **install the skills?** (pick any of the four, or say "all").
-8. **Review gate:** after Phase 3 (preloader + world home shot) I share a preview URL — you approve before I continue phases 4–9. Good?
+**Answered by the user (2026-12-27):**
+1. **World theme:** pastel golden-hour **Bengaluru → Mysuru** journey. Mysuru is included as the second half of the world (palace forecourt, Dasara-lit dusk rooftop, Chamundi Hills silhouette, palace gateway, clock tower plaza).
+2. **Blender MCP:** **YES — needed.** User is adding Blender + MCP for Blender (https://github.com/ahujasid/mcp-for-blender). It will be used for the scooter rider, avatar polish, Mysore Palace / Vidhana Soudha / landmark GLBs and props. A procedural Three.js fallback keeps the build moving if the connection is delayed.
+
+**Proceeding with the recommended defaults unless the user says otherwise:**
+3. **Preloader award strip:** replaced with Ganesh's real proof badges (no borrowed or third-party awards).
+4. **Title lockup:** "GANESH BM — creative AI/ML engineer".
+5. **Old Warm Signal site:** kept as `/classic` fallback; clone built on branch `clone-3d`; production stays live until the clone passes review.
+6. **Audio:** royalty-free ambient track + SFX, starts after START, sound toggle on the rail, session mute.
+7. **Avatar:** Ready Player Me-style stylised avatar (user can send a headshot later to personalise).
+8. **Review gate:** preview URL after Phase 3 (preloader + world home shot), then continue phases 4–9.
 
 ---
 
