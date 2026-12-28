@@ -208,18 +208,38 @@ async function run() {
       if (request.url().includes("/api/github-projects")) apiRequests.push(request.url());
     });
 
+    // Record the START button lifecycle from the very first DOM mutation so the
+    // "disabled while loading" assertion cannot race a fast live network.
+    await page.addInitScript(() => {
+      window.__preStart = { seen: false, initialDisabled: null, everDisabled: false, enabledAfterDisabled: false };
+      const inspect = () => {
+        const btn = document.querySelector(".preloader__start");
+        if (!btn) return;
+        if (!window.__preStart.seen) {
+          window.__preStart.seen = true;
+          window.__preStart.initialDisabled = btn.disabled;
+        }
+        if (btn.disabled) window.__preStart.everDisabled = true;
+        else if (window.__preStart.everDisabled) window.__preStart.enabledAfterDisabled = true;
+      };
+      // Init scripts run before <html> exists, so observe the Document node itself.
+      const observer = new MutationObserver(inspect);
+      observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "class"] });
+      document.addEventListener("DOMContentLoaded", inspect, { once: true });
+    });
     await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
     check("Clone mode is flagged on <html>", (await page.evaluate(() => document.documentElement.dataset.mode)) === "clone");
     check("Preloader appears on a first visit", await page.waitForSelector(".preloader", { timeout: 15000 }).then(() => true).catch(() => false));
     const preEarly = await page.evaluate(() => ({
-      startDisabled: document.querySelector(".preloader__start")?.disabled,
+      startDisabled: window.__preStart?.initialDisabled ?? document.querySelector(".preloader__start")?.disabled,
+      lifecycle: window.__preStart,
       badges: document.querySelectorAll(".preloader__proof-item").length,
       marquee: document.querySelectorAll(".preloader__marquee-item").length,
       rider: Boolean(document.querySelector(".scooter-svg"))
     }));
     check("Preloader shows the original scooter-rider illustration", preEarly.rider);
     check("Proof badges are truthful (5 items) + landmark marquee renders", preEarly.badges === 5 && preEarly.marquee >= 7, JSON.stringify(preEarly));
-    check("START is disabled while loading", preEarly.startDisabled === true);
+    check("START is disabled while loading", preEarly.startDisabled === true && preEarly.lifecycle?.everDisabled === true, JSON.stringify(preEarly.lifecycle));
     await page.waitForSelector(".preloader.is-ready", { timeout: 15000 });
     const ready = await page.evaluate(() => ({
       counter: document.querySelector(".preloader__counter")?.textContent?.trim(),
