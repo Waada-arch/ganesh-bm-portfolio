@@ -6,11 +6,29 @@
   position: fixed;
   inset: 0;
   z-index: 100;
+  display: block;
+  padding: 0;
   overflow: hidden;
   background: #e4e4e4;
   color: #0a0a0a;
   font-family: var(--c-body);
   isolation: isolate;
+  will-change: auto;
+}
+
+/* The classic Warm Signal stylesheet shares these generic class names and is
+   loaded globally; cancel its warm gradient and footer rule so this preloader
+   stays flat grey like the reference. */
+.preloader::before,
+.preloader::after {
+  content: none;
+  display: none;
+}
+
+.preloader .preloader__bottom {
+  align-items: center;
+  gap: 0;
+  border-top: 0;
 }
 
 .preloader :focus-visible {

@@ -267,6 +267,8 @@ async function run() {
         proof,
         loader: box(".preloader__loader"),
         hint: document.querySelector(".preloader__hint")?.textContent?.replace(/\s+/g, " ").trim() || "",
+        overlay: getComputedStyle(document.querySelector(".preloader"), "::before").content,
+        proofBorder: getComputedStyle(document.querySelector(".preloader__bottom")).borderTopWidth,
         vw: window.innerWidth
       };
     });
@@ -279,6 +281,8 @@ async function run() {
         preLook.marquee.b <= preLook.start.t + 2 &&
         preLook.proof && Math.abs((preLook.proof.l + preLook.proof.r) / 2 - preLook.vw / 2) <= 3 &&
         preLook.loader.opacity < 0.1 &&
+        preLook.overlay === "none" &&
+        preLook.proofBorder === "0px" &&
         /For the best experience/.test(preLook.hint) && /Turn your sound on/.test(preLook.hint),
       JSON.stringify(preLook)
     );
