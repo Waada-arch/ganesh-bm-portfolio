@@ -192,8 +192,8 @@ export default function Preloader() {
     setExiting(true);
     const store = useCloneStore.getState();
     if (mute) store.setSoundOn(false);
-    void audioEngine.start();
     audioEngine.setEnabled(!mute && store.soundOn);
+    void audioEngine.start();
     audioEngine.sfx("click");
     window.setTimeout(() => audioEngine.sfx("transition"), 300);
     window.setTimeout(() => audioEngine.sfx("whoosh"), 760);
@@ -210,32 +210,25 @@ export default function Preloader() {
       className={`preloader${ready ? " is-ready" : ""}${exiting ? " is-exiting" : ""}`}
       aria-label="Portfolio preloader"
     >
-      <div className="preloader__skyline" aria-hidden="true">
-        <div className="preloader__skyline-track">
-          <SkylineSvg />
-          <SkylineSvg />
+      {/* Stage 1 — loading: rider on the scooter over a scrolling skyline and giant counter. */}
+      <div className="preloader__loader" aria-hidden="true">
+        <div className="preloader__city">
+          <div className="preloader__city-track">
+            <SkylineSvg />
+            <SkylineSvg />
+          </div>
         </div>
-      </div>
-      <div className="preloader__sun" aria-hidden="true" />
-
-      <header className="preloader__brand">
-        <span className="preloader__monogram">GB</span>
-        <span className="preloader__brand-text">
-          Ganesh BM
-          <small>Bengaluru → Mysuru</small>
-        </span>
-      </header>
-
-      <div className="preloader__counter" aria-hidden="true">
-        <code>{counter}</code>
-      </div>
-
-      <div className="preloader__stage">
-        <div className="preloader__rider" aria-hidden="true">
-          <ScooterSvg />
+        <div className="preloader__counter">
+          <code>{counter}</code>
+        </div>
+        <div className="preloader__stage">
+          <div className="preloader__rider">
+            <ScooterSvg />
+          </div>
         </div>
       </div>
 
+      {/* Stage 2 — ready: monument marquee resting on the START bar. */}
       <div className="preloader__enter">
         <div className="preloader__marquee" aria-hidden="true">
           <div className="preloader__marquee-track">
@@ -255,15 +248,17 @@ export default function Preloader() {
           disabled={!ready || exiting}
           aria-label={ready ? "Start the journey with sound" : `Loading, ${progress} percent`}
         >
-          <span className="preloader__start-label">{ready ? "START" : `LOADING ${counter}`}</span>
-          <span className="preloader__start-shine" aria-hidden="true" />
+          <span className="preloader__start-label">START</span>
         </button>
 
         <p className="preloader__hint">
-          <span className="preloader__hint-strong">For the best experience</span>
-          <span>Turn your sound on · Switch to desktop</span>
+          <span className="preloader__hint-lead">For the best experience</span>
+          <span className="preloader__hint-line">Turn your sound on / Switch to desktop</span>
         </p>
-        <p className="preloader__status mono" role="status" aria-live="polite">
+        <button type="button" className="preloader__mute" onClick={() => enter(true)} disabled={!ready || exiting}>
+          Enter muted
+        </button>
+        <p className="preloader__status" role="status" aria-live="polite">
           {exiting ? "Starting the engine…" : ready ? "Ready when you are" : `Warming up the golden hour · ${progress}%`}
         </p>
       </div>
@@ -281,18 +276,6 @@ export default function Preloader() {
             </li>
           ))}
         </ul>
-
-        <div className="preloader__consent">
-          <p>Original visuals and soundtrack. No trackers, no cookies — just the ride.</p>
-          <div className="preloader__consent-actions">
-            <button type="button" onClick={() => enter(true)} disabled={!ready || exiting}>
-              Mute &amp; enter
-            </button>
-            <button type="button" className="is-primary" onClick={() => enter(false)} disabled={!ready || exiting}>
-              Accept &amp; ride
-            </button>
-          </div>
-        </div>
       </footer>
 
       <div className="preloader__wipe" aria-hidden="true" />

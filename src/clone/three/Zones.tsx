@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   BangalorePalace,
@@ -27,8 +28,22 @@ import { useCloneStore } from "../store";
 
 function Balloon({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
   const stripes = ["#ffb38a", "#ffe0a8", "#e7a2c4", "#b9a3e3"];
+  const group = useRef<THREE.Group>(null);
+  useFrame((state) => {
+    const node = group.current;
+    if (!node) return;
+    const reduced = useCloneStore.getState().reducedMotion;
+    const t = state.clock.elapsedTime * (reduced ? 0.2 : 1);
+    node.position.set(
+      position[0] + Math.sin(t * 0.18) * 2.2,
+      position[1] + Math.sin(t * 0.55) * 0.55,
+      position[2] + Math.cos(t * 0.12) * 1.4
+    );
+    node.rotation.z = Math.sin(t * 0.35) * 0.045;
+    node.rotation.y = Math.sin(t * 0.22) * 0.18;
+  });
   return (
-    <group position={position} scale={scale}>
+    <group ref={group} position={position} scale={scale}>
       <mesh position={[0, 4.4, 0]} scale={[0.95, 1.15, 0.95]}>
         <sphereGeometry args={[2.3, 18, 14]} />
         <meshStandardMaterial color="#ffbd8f" roughness={0.55} emissive="#ffae7e" emissiveIntensity={0.18} />

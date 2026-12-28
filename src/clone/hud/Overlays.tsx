@@ -164,7 +164,6 @@ export function MenuOverlay() {
                 type="button"
                 className="clone-menu__link"
                 onClick={() => choose(link.id)}
-                onMouseEnter={() => audioEngine.sfx("hover")}
               >
                 <span className="clone-menu__index mono">{link.index}</span>
                 <span className="clone-menu__label">{link.label}</span>
@@ -208,7 +207,7 @@ const CREDIT_GROUPS = [
       "All 3D scenes are procedural originals — Bengaluru skyline, Cubbon-style garden, tech corridor, Mysuru gateway, clock tower, Mysore Palace forecourt and dusk rooftop.",
       "The golden scooter model was modelled from primitives in Blender 4.5 via Blender MCP and exported as /clone/models/scooter.glb.",
       "The avatar, route emblems, preloader skyline, icons and decorative SVG art are original.",
-      "No third-party portfolio assets, logos, photos, models, textures, copy, music or analytics are used anywhere."
+      "No third-party portfolio assets, logos, photos, models, textures, copy or analytics are used anywhere."
     ]
   },
   {
@@ -234,7 +233,8 @@ const CREDIT_GROUPS = [
   {
     title: "Sound",
     items: [
-      "Ambient pad, chimes, wind and UI sounds are synthesised live in the browser with the Web Audio API — no audio files, samples or external music are loaded.",
+      "Music — “Better Day” by penguinmusic (No Copyright Music), royalty-free soundtrack bundled locally at /clone/audio/better-day.mp3 and looped while sound is on.",
+      "UI cues — click, hover, whoosh, transition, breakpoint, skills and copy sounds are synthesised live in the browser with the Web Audio API.",
       "Sound stays off until you press START (or unmute it yourself), and can be muted at any time from the right-hand rail."
     ]
   },

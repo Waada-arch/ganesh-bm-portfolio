@@ -1019,3 +1019,81 @@
     transform: translateY(0);
   }
 }
+
+/* --------------------------- home dock (desktop) ---------------------------- */
+/* On the landing stop the big glass card gives way to a slim bottom-left dock,
+   so the centred title lockup, avatar and scene stay clear like the reference. */
+
+@media (min-width: 901px) {
+  .clone-panel--home {
+    left: clamp(18px, 3vw, 44px);
+    right: auto;
+    top: auto;
+    bottom: clamp(18px, 3vh, 34px);
+    transform: none;
+    width: auto;
+    max-width: min(760px, calc(100vw - 140px));
+    max-height: none;
+    border-radius: 22px;
+    background: linear-gradient(165deg, rgba(55, 38, 60, 0.56), rgba(34, 23, 39, 0.66));
+    -webkit-backdrop-filter: blur(20px) saturate(1.1);
+    backdrop-filter: blur(20px) saturate(1.1);
+    box-shadow: 0 22px 60px rgba(28, 14, 34, 0.36), 0 1px 0 rgba(255, 244, 232, 0.14) inset;
+  }
+  .clone-panel--home .clone-home__scroll {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    padding: 12px 14px 12px 20px;
+    overflow: visible;
+  }
+  .clone-panel--home .clone-home__id {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    min-width: 0;
+  }
+  .clone-panel--home .clone-panel__kicker {
+    display: none;
+  }
+  .clone-panel--home .clone-panel__title--home {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: -0.015em;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  .clone-panel--home .clone-home__role {
+    margin: 0;
+    font-family: var(--c-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    color: var(--c-peach);
+    white-space: nowrap;
+  }
+  .clone-panel--home .clone-home__lead,
+  .clone-panel--home .clone-home__meta,
+  .clone-panel--home .clone-home__hint,
+  .clone-panel--home .clone-panel__foot {
+    display: none;
+  }
+  .clone-panel--home .clone-home__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+  }
+  .clone-panel--home .clone-btn {
+    gap: 6px;
+    padding: 8px 12px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .clone-panel--home .clone-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+}

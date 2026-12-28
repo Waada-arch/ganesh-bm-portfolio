@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { STOPS } from "../data";
 import { useCloneStore } from "../store";
 import Sky from "./Sky";
+import SkyLife from "./SkyLife";
 import Water from "./Water";
 import CameraRig from "./CameraRig";
 import WorldScene from "./Zones";
@@ -50,6 +51,7 @@ export default function World({ onContextLost }: WorldProps) {
         <directionalLight position={[-6, 10, -310]} intensity={0.7} color="#ffb27d" />
 
         <Sky />
+        <SkyLife />
         <Water />
         <WorldScene />
         <Avatar />

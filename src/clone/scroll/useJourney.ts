@@ -57,9 +57,6 @@ export function useJourney() {
       lastStep.current = now;
       state.goToStop(to);
       audioEngine.sfx(to === 3 && from === 2 ? "transition" : "whoosh");
-      if (to === 5 || to === 4 || to === 2) {
-        window.setTimeout(() => audioEngine.sfx("breakpoint"), 540);
-      }
     };
 
     const onWheel = (event: WheelEvent) => {

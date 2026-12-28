@@ -57,7 +57,6 @@ function PanelNav() {
           audioEngine.sfx("click");
           goToStop(activeStop - 1);
         }}
-        onMouseEnter={() => audioEngine.sfx("hover")}
       >
         <span aria-hidden="true">←</span>
         <span>
@@ -77,7 +76,6 @@ function PanelNav() {
           audioEngine.sfx("click");
           goToStop(activeStop + 1);
         }}
-        onMouseEnter={() => audioEngine.sfx("hover")}
       >
         <span>
           <small className="mono">Next</small>
@@ -125,13 +123,15 @@ function HomePanel() {
   const goToStop = useCloneStore((s) => s.goToStop);
   return (
     <aside className="clone-panel clone-panel--home" aria-label="Introduction" data-stop="home">
-      <div className="clone-panel__scroll" data-panel-scroll>
-        <p className="clone-panel__kicker mono">Hello, I&apos;m</p>
-        <h2 className="clone-panel__title clone-panel__title--home" id="clone-stop-title">
-          Ganesh <em>BM</em>
-        </h2>
-        <p className="clone-home__role">Creative AI/ML Engineer · AI Agent Developer</p>
-        <p className="clone-panel__lead">{IDENTITY.intro}</p>
+      <div className="clone-panel__scroll clone-home__scroll" data-panel-scroll>
+        <div className="clone-home__id">
+          <p className="clone-panel__kicker mono">Hello, I&apos;m</p>
+          <h2 className="clone-panel__title clone-panel__title--home" id="clone-stop-title">
+            Ganesh <em>BM</em>
+          </h2>
+          <p className="clone-home__role">Creative AI/ML Engineer · AI Agent Developer</p>
+        </div>
+        <p className="clone-panel__lead clone-home__lead">{IDENTITY.intro}</p>
         <div className="clone-home__meta">
           <span className="mono">
             <MapPin size={14} /> Karnataka, India · IST
@@ -140,7 +140,7 @@ function HomePanel() {
             <span className="clone-dot" aria-hidden="true" /> MCA · VTU · 8.69 CGPA
           </span>
         </div>
-        <div className="clone-actions">
+        <div className="clone-actions clone-home__actions">
           <button
             type="button"
             className="clone-btn clone-btn--primary"
@@ -148,7 +148,6 @@ function HomePanel() {
               audioEngine.sfx("click");
               goToStop(4, { tab: "featured" });
             }}
-            onMouseEnter={() => audioEngine.sfx("hover")}
           >
             View selected work <ArrowRight size={17} />
           </button>
@@ -357,8 +356,9 @@ function CraftPanel() {
     else return;
     event.preventDefault();
     const id = CRAFT_TAB_IDS[next];
+    const changed = id !== tab;
     setTab(id);
-    audioEngine.sfx("click");
+    audioEngine.sfx(changed ? "skills" : "click");
     requestAnimationFrame(() => document.getElementById(`clone-craft-tab-${id}`)?.focus());
   };
 
@@ -382,8 +382,9 @@ function CraftPanel() {
             tabIndex={tab === item.id ? 0 : -1}
             className={`clone-tab${tab === item.id ? " is-active" : ""}`}
             onClick={() => {
+              const changed = item.id !== tab;
               setTab(item.id);
-              audioEngine.sfx("click");
+              audioEngine.sfx(changed ? "skills" : "click");
             }}
           >
             {item.label}
@@ -987,7 +988,6 @@ function ContactPanel() {
               type="button"
               className="clone-btn clone-btn--primary"
               onClick={() => void copyEmail()}
-              onMouseEnter={() => audioEngine.sfx("hover")}
             >
               {copied === "ok" ? <Check size={17} /> : <Copy size={17} />}
               {copied === "ok" ? "Copied!" : "Copy email"}

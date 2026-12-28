@@ -1,21 +1,22 @@
 /**
- * Original ambient soundtrack + SFX synthesised in the browser with Web Audio.
- * No audio files, no third-party samples, no licensing baggage.
+ * Portfolio sound: the "Better Day" track by penguinmusic (No Copyright Music)
+ * as the looping soundtrack, plus original SFX cues synthesised live in the
+ * browser with the Web Audio API.
  */
-type SfxName = "click" | "hover" | "whoosh" | "transition" | "breakpoint" | "copy" | "open";
+type SfxName = "click" | "hover" | "whoosh" | "transition" | "breakpoint" | "skills" | "copy" | "open";
+
+const MUSIC_URL = "/clone/audio/better-day.mp3";
+const MUSIC_VOLUME = 0.55;
+const MASTER_VOLUME = 0.62;
 
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private musicBus: GainNode | null = null;
   private sfxBus: GainNode | null = null;
   private started = false;
   private enabled = true;
-  private chordTimer: number | null = null;
-  private bellTimer: number | null = null;
-  private chordIndex = 0;
-  private padVoices: { osc: OscillatorNode; gain: GainNode; detune: OscillatorNode }[] = [];
-  private noise: AudioBufferSourceNode | null = null;
+  private track: HTMLAudioElement | null = null;
+  private fadeRaf = 0;
 
   get isStarted() {
     return this.started;
@@ -30,44 +31,112 @@ class AudioEngine {
       const ctx = new Ctor();
       this.ctx = ctx;
       const master = ctx.createGain();
-      master.gain.value = this.enabled ? 0.62 : 0;
+      master.gain.value = this.enabled ? MASTER_VOLUME : 0;
       master.connect(ctx.destination);
       this.master = master;
 
-      const musicBus = ctx.createGain();
-      musicBus.gain.value = 0;
-      musicBus.connect(master);
-      this.musicBus = musicBus;
-
       const sfxBus = ctx.createGain();
-      sfxBus.gain.value = 0.9;
+      sfxBus.gain.value = 0.82;
       sfxBus.connect(master);
       this.sfxBus = sfxBus;
-
-      // Lush feedback delay for the pad and bells (no external impulse response).
-      const delay = ctx.createDelay(1.5);
-      delay.delayTime.value = 0.46;
-      const feedback = ctx.createGain();
-      feedback.gain.value = 0.3;
-      const tone = ctx.createBiquadFilter();
-      tone.type = "lowpass";
-      tone.frequency.value = 1900;
-      delay.connect(tone);
-      tone.connect(feedback);
-      feedback.connect(delay);
-      delay.connect(musicBus);
-      this.delaySend = ctx.createGain();
-      this.delaySend.gain.value = 0.34;
-      this.delaySend.connect(delay);
       return ctx;
     } catch {
       return null;
     }
   }
 
-  private delaySend: GainNode | null = null;
+  /** Create the looping soundtrack element once, attached (hidden) for inspectability. */
+  private startMusic() {
+    if (this.track || typeof window === "undefined") return;
+    const audio = new Audio();
+    audio.src = MUSIC_URL;
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.volume = 0;
+    audio.hidden = true;
+    audio.setAttribute("aria-hidden", "true");
+    audio.setAttribute("data-clone-music", "better-day");
+    audio.id = "clone-music";
+    document.body.appendChild(audio);
+    this.track = audio;
+    if (this.enabled) {
+      void audio.play().catch(() => undefined);
+      this.fadeTrack(MUSIC_VOLUME, 1500);
+    }
+  }
 
-  private makeNoiseBuffer(ctx: AudioContext, seconds = 4) {
+  /** Smoothly ramp the soundtrack volume; pauses at zero to save battery. */
+  private fadeTrack(target: number, ms: number) {
+    const audio = this.track;
+    if (!audio) return;
+    if (this.fadeRaf) cancelAnimationFrame(this.fadeRaf);
+    this.fadeRaf = 0;
+    const from = audio.volume;
+    const start = performance.now();
+    const step = (now: number) => {
+      const k = ms <= 0 ? 1 : Math.min(1, (now - start) / ms);
+      const eased = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      audio.volume = Math.max(0, Math.min(1, from + (target - from) * eased));
+      if (k < 1) {
+        this.fadeRaf = requestAnimationFrame(step);
+      } else {
+        this.fadeRaf = 0;
+        if (target === 0) audio.pause();
+      }
+    };
+    this.fadeRaf = requestAnimationFrame(step);
+  }
+
+  async start() {
+    const ctx = this.ensureContext();
+    if (!this.started) {
+      this.started = true;
+      // Called synchronously inside the user gesture so autoplay is allowed.
+      this.startMusic();
+    } else if (this.enabled && this.track?.paused) {
+      void this.track.play().catch(() => undefined);
+      this.fadeTrack(MUSIC_VOLUME, 600);
+    }
+    if (!ctx) return;
+    try {
+      if (ctx.state === "suspended") await ctx.resume();
+    } catch {
+      /* browser blocked audio - stay silent */
+    }
+    if (this.master) {
+      this.master.gain.setTargetAtTime(this.enabled ? MASTER_VOLUME : 0, ctx.currentTime, 0.35);
+    }
+  }
+
+  setEnabled(on: boolean) {
+    this.enabled = on;
+    if (this.started && this.track) {
+      if (on) {
+        if (this.track.paused) void this.track.play().catch(() => undefined);
+        this.fadeTrack(MUSIC_VOLUME, 700);
+      } else {
+        this.fadeTrack(0, 320);
+      }
+    }
+    const ctx = this.ctx;
+    if (!ctx || !this.master) return;
+    if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
+    this.master.gain.cancelScheduledValues(ctx.currentTime);
+    this.master.gain.setTargetAtTime(on ? MASTER_VOLUME : 0.0001, ctx.currentTime, on ? 0.25 : 0.12);
+  }
+
+  dispose() {
+    if (this.fadeRaf) cancelAnimationFrame(this.fadeRaf);
+    this.fadeRaf = 0;
+    const audio = this.track;
+    if (audio) {
+      audio.pause();
+      audio.remove();
+      this.track = null;
+    }
+  }
+
+  private makeNoiseBuffer(ctx: AudioContext, seconds = 1.2) {
     const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     let last = 0;
@@ -77,148 +146,6 @@ class AudioEngine {
       data[i] = last * 3.2;
     }
     return buffer;
-  }
-
-  private startAmbient(ctx: AudioContext) {
-    if (!this.musicBus || !this.delaySend) return;
-    // Four warm detuned voices forming a slow-moving chord pad.
-    const chords: number[][] = [
-      [73.42, 110, 146.83, 185, 220, 329.63], // D major add9
-      [61.74, 92.5, 146.83, 185, 220, 277.18], // B minor 7
-      [82.41, 123.47, 164.81, 196, 246.94, 329.63], // E minor 7 / add9
-      [65.41, 98, 130.81, 164.81, 196, 293.66] // C major 9
-    ];
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 820;
-    filter.Q.value = 0.6;
-    filter.connect(this.musicBus);
-
-    chords[0].forEach((freq, index) => {
-      const osc = ctx.createOscillator();
-      osc.type = index < 2 ? "sine" : "triangle";
-      osc.frequency.value = freq;
-      const gain = ctx.createGain();
-      gain.gain.value = 0;
-      const shimmer = ctx.createOscillator();
-      shimmer.type = "sine";
-      shimmer.frequency.value = freq * 2.003;
-      const shimmerGain = ctx.createGain();
-      shimmerGain.gain.value = 0.12;
-      osc.connect(gain);
-      shimmer.connect(shimmerGain);
-      shimmerGain.connect(gain);
-      gain.connect(filter);
-      if (index >= 3) gain.connect(this.delaySend!);
-      osc.start();
-      shimmer.start();
-      // slow swell in
-      gain.gain.setTargetAtTime(index < 2 ? 0.16 : 0.07, ctx.currentTime + 0.1 + index * 0.35, 1.6);
-      this.padVoices.push({ osc, gain, detune: shimmer });
-    });
-
-    // Soft air / wind bed from filtered noise.
-    const noise = ctx.createBufferSource();
-    noise.buffer = this.makeNoiseBuffer(ctx);
-    noise.loop = true;
-    const noiseFilter = ctx.createBiquadFilter();
-    noiseFilter.type = "bandpass";
-    noiseFilter.frequency.value = 540;
-    noiseFilter.Q.value = 0.5;
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.value = 0.06;
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.07;
-    const lfoGain = ctx.createGain();
-    lfoGain.gain.value = 0.025;
-    lfo.connect(lfoGain);
-    lfoGain.connect(noiseGain.gain);
-    lfo.start();
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(this.musicBus);
-    noise.start();
-    this.noise = noise;
-
-    this.musicBus.gain.setValueAtTime(0.0001, ctx.currentTime);
-    this.musicBus.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 2.8);
-
-    const chordClock = () => {
-      this.chordIndex = (this.chordIndex + 1) % chords.length;
-      const chord = chords[this.chordIndex];
-      const now = ctx.currentTime;
-      this.padVoices.forEach((voice, i) => {
-        const target = chord[i] ?? chord[chord.length - 1];
-        voice.osc.frequency.setTargetAtTime(target, now, 1.1);
-        voice.detune.frequency.setTargetAtTime(target * 2.003, now, 1.1);
-      });
-    };
-    this.chordTimer = window.setInterval(chordClock, 8400);
-
-    // Gentle high bell chimes that drift in and out.
-    const notes = [587.33, 659.25, 739.99, 880, 987.77, 1174.66, 1318.51];
-    const chime = () => {
-      if (!this.enabled) return;
-      const ctxNow = ctx.currentTime;
-      const freq = notes[Math.floor(Math.random() * notes.length)];
-      const osc = ctx.createOscillator();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, ctxNow);
-      gain.gain.exponentialRampToValueAtTime(0.045, ctxNow + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctxNow + 3.4);
-      osc.connect(gain);
-      gain.connect(this.musicBus!);
-      gain.connect(this.delaySend!);
-      osc.start(ctxNow);
-      osc.stop(ctxNow + 3.6);
-      window.setTimeout(() => {
-        try {
-          gain.disconnect();
-          osc.disconnect();
-        } catch {
-          /* noop */
-        }
-      }, 4000);
-    };
-    this.bellTimer = window.setInterval(() => {
-      if (Math.random() > 0.35) chime();
-    }, 5200);
-  }
-
-  async start() {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    try {
-      if (ctx.state === "suspended") await ctx.resume();
-    } catch {
-      /* browser blocked audio — stay silent */
-    }
-    if (!this.started) {
-      this.started = true;
-      this.startAmbient(ctx);
-    }
-    if (this.master) {
-      this.master.gain.setTargetAtTime(this.enabled ? 0.62 : 0, ctx.currentTime, 0.35);
-    }
-  }
-
-  setEnabled(on: boolean) {
-    this.enabled = on;
-    const ctx = this.ctx;
-    if (!ctx || !this.master) return;
-    if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
-    this.master.gain.cancelScheduledValues(ctx.currentTime);
-    this.master.gain.setTargetAtTime(on ? 0.62 : 0.0001, ctx.currentTime, on ? 0.25 : 0.12);
-  }
-
-  dispose() {
-    if (this.chordTimer) window.clearInterval(this.chordTimer);
-    if (this.bellTimer) window.clearInterval(this.bellTimer);
-    this.chordTimer = null;
-    this.bellTimer = null;
   }
 
   sfx(name: SfxName) {
@@ -253,7 +180,7 @@ class AudioEngine {
 
     const noiseBurst = (f0: number, f1: number, duration: number, volume: number, q = 1.1) => {
       const source = ctx.createBufferSource();
-      source.buffer = this.makeNoiseBuffer(ctx, 1.2);
+      source.buffer = this.makeNoiseBuffer(ctx);
       const filter = ctx.createBiquadFilter();
       filter.type = "bandpass";
       filter.frequency.setValueAtTime(f0, now);
@@ -291,6 +218,19 @@ class AudioEngine {
         tone("sine", 880, 880, 1.6, 0.08);
         tone("sine", 1318.5, 1318.5, 1.9, 0.045, 0.08);
         tone("sine", 1760, 1760, 1.3, 0.025, 0.16);
+        break;
+      case "skills":
+        // Soft plucked arpeggio when flipping between skill / AI / agent tabs.
+        [
+          [587.33, 0.07],
+          [739.99, 0.07],
+          [880, 0.06],
+          [1174.66, 0.06],
+          [1479.98, 0.045]
+        ].forEach(([freq, vol], i) => {
+          tone("triangle", freq, freq * 1.002, 0.36, vol, i * 0.065);
+          tone("sine", freq * 2, freq * 2, 0.22, vol * 0.35, i * 0.065);
+        });
         break;
       case "copy":
         tone("sine", 659.25, 659.25, 0.2, 0.09);

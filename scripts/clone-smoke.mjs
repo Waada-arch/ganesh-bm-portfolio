@@ -249,6 +249,39 @@ async function run() {
     }));
     check("Counter reaches 100 and START unlocks", ready.counter === "100" && ready.disabled === false && ready.label === "START", JSON.stringify(ready));
     check("Preloader announces the ready status", /ready when you are/i.test(ready.status || ""), ready.status || "");
+    await page.mouse.move(8, 8);
+    await page.waitForTimeout(900);
+    const preLook = await page.evaluate(() => {
+      const box = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const c = getComputedStyle(el);
+        return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height, bg: c.backgroundColor, opacity: Number(c.opacity) };
+      };
+      const proof = box(".preloader__proof");
+      return {
+        bg: getComputedStyle(document.querySelector(".preloader")).backgroundColor,
+        start: box(".preloader__start"),
+        marquee: box(".preloader__marquee"),
+        proof,
+        loader: box(".preloader__loader"),
+        hint: document.querySelector(".preloader__hint")?.textContent?.replace(/\s+/g, " ").trim() || "",
+        vw: window.innerWidth
+      };
+    });
+    check(
+      "Preloader ready stage mirrors the reference layout (flat grey, centred 360×52 mauve START, marquee flush above, proof strip centred)",
+      preLook.bg === "rgb(228, 228, 228)" &&
+        Math.abs(preLook.start.w - 360) <= 6 &&
+        Math.abs(preLook.start.h - 52) <= 2 &&
+        preLook.start.bg === "rgb(139, 112, 130)" &&
+        preLook.marquee.b <= preLook.start.t + 2 &&
+        preLook.proof && Math.abs((preLook.proof.l + preLook.proof.r) / 2 - preLook.vw / 2) <= 3 &&
+        preLook.loader.opacity < 0.1 &&
+        /For the best experience/.test(preLook.hint) && /Turn your sound on/.test(preLook.hint),
+      JSON.stringify(preLook)
+    );
     if (shotsDir) await page.screenshot({ path: join(shotsDir, "clone-1440-preloader.png") });
     await page.locator(".preloader__start").click();
     await page.waitForFunction(() => document.querySelector(".clone-app")?.getAttribute("data-phase") === "world", null, { timeout: 15000 });
@@ -279,6 +312,69 @@ async function run() {
     check("Top bar: 4 route emblems, locator and sound/menu rail", homeState.routes === 4 && homeState.activeRoute === 0 && /01 \/ 06 · Home/.test(homeState.locator || "") && homeState.soundPressed === "true" && homeState.menuExpanded === "false", JSON.stringify(homeState));
     check("Home panel + scroll pill are visible, page itself does not scroll", /Ganesh BM/.test(homeState.panelTitle || "") && homeState.scrollVisible && homeState.docScrollY === 0 && homeState.bodyOverflowX <= 0, JSON.stringify(homeState));
     check("Cinematic title plays on arrival at Home", homeState.stripeVisible && /Bengaluru/.test(homeState.stripeKicker || ""), JSON.stringify({ v: homeState.stripeVisible, k: homeState.stripeKicker }));
+
+    const homeLook = await page.evaluate(() => {
+      const box = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height };
+      };
+      const stripe = document.querySelector(".cinematic-stripe");
+      const stripeBox = box(".cinematic-stripe");
+      const sub = stripe?.querySelector(".cinematic-stripe__sub");
+      return {
+        menu: box("#clone-menu-toggle"),
+        sound: box(".clone-rail__sound"),
+        railDir: getComputedStyle(document.querySelector(".clone-rail")).flexDirection,
+        railBg: getComputedStyle(document.querySelector(".clone-rail")).backgroundColor,
+        stripeTitle: (stripe?.querySelector(".cinematic-stripe__title")?.textContent || "").replace(/\u00a0/g, " ").trim(),
+        stripeCenter: stripeBox ? (stripeBox.l + stripeBox.r) / 2 : null,
+        subJustify: sub ? getComputedStyle(sub).justifyContent : "",
+        panel: box(".clone-panel--home"),
+        vw: window.innerWidth,
+        vh: window.innerHeight
+      };
+    });
+    check(
+      "Top-right rail stacks menu above sound as a vertical white icon stack",
+      homeLook.menu && homeLook.sound && homeLook.railDir === "column" && homeLook.menu.b <= homeLook.sound.t + 1 && homeLook.menu.r > homeLook.vw - 90 && homeLook.railBg === "rgba(0, 0, 0, 0)",
+      JSON.stringify({ menu: homeLook.menu, sound: homeLook.sound, dir: homeLook.railDir })
+    );
+    check(
+      "Home landing is a centred title lockup with a slim bottom dock (no giant side card)",
+      /GANESH BM/i.test(homeLook.stripeTitle) &&
+        Math.abs(homeLook.stripeCenter - homeLook.vw / 2) <= 3 &&
+        homeLook.subJustify === "center" &&
+        homeLook.panel && homeLook.panel.h < 140 && homeLook.panel.t > homeLook.vh * 0.7,
+      JSON.stringify({ title: homeLook.stripeTitle, center: homeLook.stripeCenter, vw: homeLook.vw, panel: homeLook.panel, sub: homeLook.subJustify })
+    );
+
+    // Soundtrack: "Better Day" by penguinmusic loops once START is pressed with sound on.
+    const music = await page.evaluate(() => {
+      const el = document.querySelector("#clone-music");
+      if (!el) return { missing: true, canPlayMp3: new Audio().canPlayType("audio/mpeg") };
+      return {
+        canPlayMp3: new Audio().canPlayType("audio/mpeg"),
+        src: el.getAttribute("src") || "",
+        loop: el.loop,
+        paused: el.paused,
+        volume: Number(el.volume.toFixed(3)),
+        currentTime: el.currentTime,
+        readyState: el.readyState,
+        duration: Number.isFinite(el.duration) ? Math.round(el.duration) : null
+      };
+    });
+    check(
+      "Soundtrack plays 'Better Day' on loop after START (local file, 90 s)",
+      !music.missing &&
+        /\/clone\/audio\/better-day\.mp3$/.test(music.src) &&
+        music.loop === true &&
+        (music.canPlayMp3
+          ? music.paused === false && music.volume > 0.3 && music.currentTime > 0.2 && (music.duration === null || (music.duration >= 85 && music.duration <= 95))
+          : true),
+      JSON.stringify(music)
+    );
 
     const audit = await page.evaluate(() => {
       const accName = (el) => (el.getAttribute("aria-label") || el.textContent || el.getAttribute("title") || "").trim();
@@ -321,6 +417,11 @@ async function run() {
     }));
     check("GitHub API is requested by the clone on load", apiRequests.length >= 1, String(apiRequests.length));
     await page.waitForTimeout(2600);
+    await page.waitForTimeout(1300);
+    check(
+      "Home title lockup persists on Home (other stops use one-shot cinematic titles)",
+      await page.evaluate(() => Boolean(document.querySelector(".cinematic-stripe.is-visible")) && /GANESH/i.test(document.querySelector(".cinematic-stripe__title")?.textContent || ""))
+    );
     if (shotsDir) await page.screenshot({ path: join(shotsDir, "clone-1440-home.png") });
 
     /* ================= 2. Journey: wheel, keyboard, next/prev, tabs ================= */
@@ -602,7 +703,7 @@ async function run() {
       classic: Boolean(document.querySelector('.clone-credits a[href="/classic"]')),
       focusInside: Boolean(document.querySelector(".clone-credits")?.contains(document.activeElement))
     }));
-    check("Credits panel opens with licences, attribution and focus inside", /Credits/.test(credits.title) && /three\.js/.test(credits.text) && /Fontsource/.test(credits.text) && /Web Audio API/.test(credits.text) && /No third-party portfolio assets/.test(credits.text) && /Blender MCP/.test(credits.text) && credits.classic && credits.focusInside, JSON.stringify({ title: credits.title, classic: credits.classic, focus: credits.focusInside }));
+    check("Credits panel opens with licences, attribution and focus inside", /Credits/.test(credits.title) && /three\.js/.test(credits.text) && /Fontsource/.test(credits.text) && /Web Audio API/.test(credits.text) && /Better Day/.test(credits.text) && /penguinmusic/.test(credits.text) && /better-day\.mp3/.test(credits.text) && /No third-party portfolio assets/.test(credits.text) && /Blender MCP/.test(credits.text) && credits.classic && credits.focusInside, JSON.stringify({ title: credits.title, classic: credits.classic, focus: credits.focusInside }));
     if (shotsDir) await page.screenshot({ path: join(shotsDir, "clone-1440-credits.png") });
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector(".clone-credits"), null, { timeout: 3000 });
@@ -612,9 +713,27 @@ async function run() {
     const soundBefore = await page.locator(".clone-rail__sound").getAttribute("aria-pressed");
     await page.locator(".clone-rail__sound").click();
     const soundAfter = await page.locator(".clone-rail__sound").getAttribute("aria-pressed");
+    await page.waitForTimeout(700);
+    const musicMuted = await page.evaluate(() => {
+      const el = document.querySelector("#clone-music");
+      return el ? { paused: el.paused, volume: Number(el.volume.toFixed(3)) } : null;
+    });
     await page.locator(".clone-rail__sound").click();
+    await page.waitForTimeout(1100);
     const soundBack = await page.locator(".clone-rail__sound").getAttribute("aria-pressed");
+    const musicBack = await page.evaluate(() => {
+      const el = document.querySelector("#clone-music");
+      return el ? { paused: el.paused, volume: Number(el.volume.toFixed(3)), canPlayMp3: new Audio().canPlayType("audio/mpeg") } : null;
+    });
     check("Sound toggle flips aria-pressed off and back on", soundBefore === "true" && soundAfter === "false" && soundBack === "true", `${soundBefore} → ${soundAfter} → ${soundBack}`);
+    check(
+      "Muting fades and pauses the soundtrack; unmuting resumes it without restarting the page",
+      musicMuted && musicBack &&
+        (musicBack.canPlayMp3
+          ? musicMuted.paused === true && musicMuted.volume < 0.05 && musicBack.paused === false && musicBack.volume > 0.3
+          : musicMuted.volume === 0),
+      JSON.stringify({ muted: musicMuted, back: musicBack })
+    );
 
     // Scroll pill → About
     await page.locator(".clone-route__btn").nth(0).click();

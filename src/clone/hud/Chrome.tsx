@@ -90,7 +90,6 @@ export function RouteDots() {
               audioEngine.sfx("click");
               goToStop(act.stop);
             }}
-            onMouseEnter={() => audioEngine.sfx("hover")}
           >
             <span className="clone-route__emblem">
               <Emblem icon={act.icon} />
@@ -129,22 +128,6 @@ export function NavRail() {
   return (
     <div className="clone-rail" role="group" aria-label="Experience controls">
       <button
-        type="button"
-        className={`clone-rail__btn clone-rail__sound${soundOn ? " is-on" : " is-off"}`}
-        onClick={() => void toggleSound()}
-        aria-pressed={soundOn}
-        aria-label={soundOn ? "Sound on — click to mute" : "Sound off — click to unmute"}
-        onMouseEnter={() => audioEngine.sfx("hover")}
-      >
-        <span className="clone-eq" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="clone-rail__label mono">sound</span>
-      </button>
-      <span className="clone-rail__sep" aria-hidden="true" />
-      <button
         id="clone-menu-toggle"
         type="button"
         className="clone-rail__btn clone-rail__menu"
@@ -155,13 +138,26 @@ export function NavRail() {
         aria-label="Open menu"
         aria-expanded={menuOpen}
         aria-haspopup="dialog"
-        onMouseEnter={() => audioEngine.sfx("hover")}
       >
         <span className="clone-burger" aria-hidden="true">
           <i />
           <i />
         </span>
-        <span className="clone-rail__label mono">menu</span>
+        <span className="clone-rail__label">menu</span>
+      </button>
+      <button
+        type="button"
+        className={`clone-rail__btn clone-rail__sound${soundOn ? " is-on" : " is-off"}`}
+        onClick={() => void toggleSound()}
+        aria-pressed={soundOn}
+        aria-label={soundOn ? "Sound on — click to mute" : "Sound off — click to unmute"}
+      >
+        <span className="clone-eq" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="clone-rail__label">sound</span>
       </button>
     </div>
   );
@@ -247,9 +243,12 @@ export function Stripe() {
     }
     setShown(true);
     setRenderId((n) => n + 1);
+    // Home keeps its centred title lockup on screen, like the reference landing view;
+    // the other stops play the cinematic title once and clear the stage.
+    if (stop.id === "home") return undefined;
     const timer = window.setTimeout(() => setShown(false), STRIPE_HOLD_MS);
     return () => window.clearTimeout(timer);
-  }, [activeStop, stripeKey, settled, overlayOpen]);
+  }, [activeStop, stripeKey, settled, overlayOpen, stop.id]);
 
   const titleLines = useMemo(() => stop.stripe, [stop]);
 

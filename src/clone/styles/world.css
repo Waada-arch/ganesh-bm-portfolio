@@ -219,55 +219,60 @@
 
 /* --------------------------------- nav rail -------------------------------- */
 
+/* Top-right vertical stack: menu above sound, white line icons + lowercase labels,
+   sitting directly on the scene like the reference. */
 .clone-rail {
   display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 5px;
-  border: 1px solid rgba(255, 244, 232, 0.2);
-  border-radius: 999px;
-  background: rgba(40, 27, 46, 0.36);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 14px 40px rgba(28, 15, 34, 0.24);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
 .clone-rail__btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 14px;
+  gap: 10px;
+  height: auto;
+  padding: 3px 2px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
-  color: #fff4e8;
+  color: #fff;
   cursor: pointer;
-  transition: background 0.25s ease;
+  text-shadow: 0 2px 14px rgba(22, 12, 30, 0.6);
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .clone-rail__btn:hover {
-  background: rgba(255, 244, 232, 0.12);
+  background: transparent;
+  opacity: 0.78;
 }
 
 .clone-rail__label {
-  font-size: 9.5px;
+  font-family: var(--c-body);
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: lowercase;
 }
 
 .clone-rail__sep {
-  width: 1px;
-  height: 20px;
-  background: rgba(255, 244, 232, 0.2);
+  display: none;
 }
 
 .clone-eq {
   display: inline-flex;
   align-items: flex-end;
   gap: 2px;
-  width: 15px;
+  width: 16px;
   height: 14px;
 }
 
@@ -276,7 +281,7 @@
   width: 3px;
   height: 100%;
   border-radius: 2px;
-  background: #ffd2a8;
+  background: #fff;
   transform-origin: bottom;
   animation: eq-bounce 1s ease-in-out infinite;
 }
@@ -308,7 +313,7 @@
   display: block;
   height: 1.5px;
   border-radius: 2px;
-  background: #fff4e8;
+  background: #fff;
   transition: transform 0.25s ease;
 }
 
@@ -587,8 +592,45 @@
   }
 }
 
+/* ------------------------------ home landing view --------------------------- */
+/* Centred name + spaced role + SCROLL mid-screen, like the reference landing. */
+
+@media (min-width: 901px) {
+  .cinematic-stripe[data-title="home"] {
+    left: 50%;
+    top: 40%;
+    width: min(94vw, 1280px);
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .cinematic-stripe[data-title="home"] .cinematic-stripe__kicker {
+    margin-bottom: 16px;
+    letter-spacing: 0.3em;
+    color: rgba(255, 246, 235, 0.86);
+  }
+  .cinematic-stripe[data-title="home"] .cinematic-stripe__sub {
+    justify-content: center;
+    margin-top: 22px;
+    padding-left: 0.46em;
+    font-family: var(--c-body);
+    font-size: clamp(11px, 1.05vw, 14px);
+    font-weight: 400;
+    letter-spacing: 0.46em;
+    text-transform: lowercase;
+    color: rgba(255, 246, 235, 0.92);
+  }
+  .cinematic-stripe[data-title="home"] .cinematic-stripe__rule {
+    width: 46px;
+    background: rgba(255, 244, 232, 0.55);
+  }
+  .clone-scroll {
+    top: 61%;
+    bottom: auto;
+  }
+}
+
 @media (max-width: 1100px) {
-  .cinematic-stripe {
+  .cinematic-stripe:not([data-title="home"]) {
     width: min(56vw, 620px);
   }
 }
@@ -607,12 +649,21 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .clone-rail__label {
-    display: none;
-  }
   .clone-rail__btn {
-    padding: 0 12px;
-    height: 40px;
+    padding: 2px 0;
+    height: auto;
+  }
+  .clone-rail__label {
+    font-size: 11px;
+  }
+  .cinematic-stripe[data-title="home"] {
+    text-align: center;
+  }
+  .cinematic-stripe[data-title="home"] .cinematic-stripe__sub {
+    justify-content: center;
+    font-family: var(--c-body);
+    letter-spacing: 0.3em;
+    text-transform: lowercase;
   }
   .clone-route {
     position: fixed;
@@ -666,10 +717,10 @@
     max-width: 112px;
   }
   .clone-rail__btn {
-    height: 38px;
-    padding: 0 10px;
+    height: auto;
+    padding: 2px 0;
   }
-  .clone-rail__sound .clone-rail__label {
-    display: none;
+  .clone-rail__label {
+    font-size: 10px;
   }
 }

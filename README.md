@@ -8,10 +8,10 @@ A single-page, editorial-luxury portfolio built around an original art direction
 
 | Route | Experience |
 |---|---|
-| `/` | **Golden Hour Karnataka** — a 3D scroll journey from a pastel golden-hour Bengaluru riverside to a Mysuru rooftop at dusk, with a scooter preloader, an avatar traveller, six stops (Home, About, Craft, Track record, Work, Contact), cinematic stripes, a manifest-style menu, original Web Audio sound, and a full no-WebGL text fallback. |
+| `/` | **Golden Hour Karnataka** — a 3D scroll journey from a pastel golden-hour Bengaluru riverside to a Mysuru rooftop at dusk, with a scooter preloader, an avatar traveller, six stops (Home, About, Craft, Track record, Work, Contact), cinematic stripes, a manifest-style menu, the "Better Day" soundtrack with original Web Audio SFX, and a full no-WebGL text fallback. |
 | `/classic` (or `?classic=1`) | The original **Warm Signal** editorial page described below — always available as a fast, accessible fallback. |
 
-No runtime UI framework, CSS-in-JS library or analytics script is shipped. The only network call the clone makes at runtime is `GET /api/github-projects` (plus its own static GLB model).
+No runtime UI framework, CSS-in-JS library or analytics script is shipped. The only network call the clone makes at runtime is `GET /api/github-projects` (plus its own static GLB model and local audio file).
 
 | | |
 |---|---|
@@ -91,7 +91,7 @@ No runtime UI framework, CSS-in-JS library or analytics script is shipped. The o
 │   │   ├── ui/                 # Preloader, ScooterSvg, StaticFallback (no-WebGL + prerender target)
 │   │   ├── hud/                # Chrome (route emblems, stripe, wipe), Panels (all résumé/project panels), Overlays (menu, credits, dialog)
 │   │   ├── scroll/useJourney.ts # wheel / touch / keyboard travel
-│   │   ├── audio/AudioEngine.ts # original Web Audio ambient pad + SFX
+│   │   ├── audio/AudioEngine.ts # "Better Day" soundtrack + original Web Audio SFX
 │   │   └── styles/             # preloader, world, panels, panels-work, overlays, static
 │   └── styles/                 # classic: fonts.css, base.css, sections.css, work.css, responsive.css
 ├── replica/                    # recon map, feature matrix, reference screens (not deployed)
@@ -204,7 +204,11 @@ node scripts/smoke-test.mjs --url https://ganeshbm-portfolio.netlify.app --shots
 
 ### 3D assets & Blender MCP
 
-`public/clone/models/scooter.glb` is an original 111-part retro scooter modelled from primitives in Blender 4.5.10 LTS through the Blender MCP addon and exported with Y-up orientation (`scripts/blender/build-scooter.py` is the reproducible source). `ScooterGLB.tsx` loads it with Suspense and an error boundary; if the GLB fails the procedural `ScooterModel` renders instead. The world, avatar, landmarks, route emblems and sounds are original procedural code — nothing is downloaded from any third-party portfolio.
+`public/clone/models/scooter.glb` is an original 111-part retro scooter modelled from primitives in Blender 4.5.10 LTS through the Blender MCP addon and exported with Y-up orientation (`scripts/blender/build-scooter.py` is the reproducible source). `ScooterGLB.tsx` loads it with Suspense and an error boundary; if the GLB fails the procedural `ScooterModel` renders instead. The world, avatar, landmarks, route emblems and UI sound effects are original procedural code - nothing is downloaded from any third-party portfolio.
+
+### Soundtrack
+
+`public/clone/audio/better-day.mp3` is **"Better Day" by penguinmusic (No Copyright Music)**, bundled locally and looped once the visitor presses START with sound on. It is credited in the in-app Credits panel. UI cues remain original Web Audio synthesis. The file is cached for a week via `netlify.toml` headers for `/clone/audio/*`.
 
 ## Deployment
 
@@ -213,7 +217,7 @@ Netlify project `ganeshbm-portfolio` (team `superu`) builds from this repository
 - Build command: `npm run build` (Node 22)
 - Publish directory: `dist`
 - Functions directory: `netlify/functions` (`esbuild` bundler)
-- Headers: immutable caching for `/assets/*`, a week of caching for `/projects/*`, inline disposition for the résumé PDF, `nosniff` / `SAMEORIGIN` / strict referrer / restrictive permissions policy site-wide.
+- Headers: immutable caching for `/assets/*`, a week of caching for `/projects/*`, `/clone/models/*` and `/clone/audio/*`, inline disposition for the résumé PDF, `nosniff` / `SAMEORIGIN` / strict referrer / restrictive permissions policy site-wide.
 - SPA fallback: `/* → /index.html 200` (the function path `/api/github-projects` is matched first by Netlify).
 
 To ship from a clean clone: push/commit and build from `netlify.toml` (the Netlify UI build runs `npm run build` and bundles `netlify/functions`). From the command line, `npx netlify-cli deploy --prod --dir=dist --functions=netlify/functions` publishes the local build byte-for-byte, including the prerendered HTML. Note that the Netlify MCP `deploy-site` helper only uploads the static directory — it does not bundle the function or apply `netlify.toml` headers — so use the CLI or a Git-connected build for full deployments. After any deploy, confirm `https://ganeshbm-portfolio.netlify.app/api/github-projects` returns the 5 projects with `count: 5` and run the live smoke test above.

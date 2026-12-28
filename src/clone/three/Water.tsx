@@ -56,8 +56,9 @@ const fragmentShader = /* glsl */ `
     float bands = sin(p.y * 3.1 + n1 * 8.5 + uTime * 1.05) * 0.5 + 0.5;
     float glint = smoothstep(0.58, 0.9, bands * 0.5 + n2 * 0.62);
 
-    // A warm sun path runs down the middle-left of the river.
-    float streak = exp(-pow((p.x + 5.5) / 12.0, 2.0)) * smoothstep(-20.0, -15.0, p.y) * (1.0 - smoothstep(3.0, 8.5, p.y));
+    // A warm sun path runs down the middle-left of the river, wobbling with the swell.
+    float wobble = sin(uTime * 0.8 + p.y * 0.35) * 1.1;
+    float streak = exp(-pow((p.x + 5.5 + wobble) / 12.0, 2.0)) * smoothstep(-20.0, -15.0, p.y) * (1.0 - smoothstep(3.0, 8.5, p.y));
     base += uGlow * streak * (0.22 + glint * 0.7) * 0.9;
     base = mix(base, uShallow * 1.12, (1.0 - far) * 0.55);
 

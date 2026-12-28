@@ -33,34 +33,45 @@ export function useGitHubProjects() {
 
   const load = useCallback(async (force: boolean) => {
     setState((prev) => ({ ...prev, refreshing: true }));
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 9000);
-    try {
-      const url = `/api/github-projects${force ? `?refresh=${Date.now()}` : ""}`;
-      const res = await fetch(url, {
-        method: "GET",
-        headers: { Accept: "application/json" },
-        signal: controller.signal,
-        cache: "no-store"
-      });
-      if (!res.ok) throw new Error(`GitHub service responded with ${res.status}`);
-      const json = (await res.json()) as ProjectsResponse;
-      if (!json || !Array.isArray(json.projects)) throw new Error("Unexpected response from GitHub service");
-      setState({
-        data: { ...json, source: "live", notice: undefined },
-        status: "live",
-        refreshing: false,
-        error: null
-      });
-    } catch (error) {
+    let lastError: unknown = null;
+    // One quick retry absorbs cold-start / transient blips on the serverless proxy
+    // without ever leaving the visitor stuck on the bundled snapshot.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), attempt === 0 ? 8500 : 5500);
+      try {
+        const url = `/api/github-projects${force ? `?refresh=${Date.now()}` : ""}`;
+        const res = await fetch(url, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`GitHub service responded with ${res.status}`);
+        const json = (await res.json()) as ProjectsResponse;
+        if (!json || !Array.isArray(json.projects)) throw new Error("Unexpected response from GitHub service");
+        setState({
+          data: { ...json, source: "live", notice: undefined },
+          status: "live",
+          refreshing: false,
+          error: null
+        });
+        lastError = null;
+        break;
+      } catch (error) {
+        lastError = error;
+      } finally {
+        window.clearTimeout(timer);
+      }
+      if (attempt === 0) await new Promise<void>((resolve) => window.setTimeout(resolve, 250));
+    }
+    if (lastError) {
       setState((prev) => ({
         ...prev,
         status: "fallback",
         refreshing: false,
-        error: error instanceof Error ? error.message : "Network error"
+        error: lastError instanceof Error ? lastError.message : "Network error"
       }));
-    } finally {
-      window.clearTimeout(timer);
     }
   }, []);
 

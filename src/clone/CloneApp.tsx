@@ -64,6 +64,8 @@ class WorldErrorBoundary extends Component<
 export default function CloneApp() {
   const github = useGitHubProjects();
   const phase = useCloneStore((s) => s.phase);
+  const activeStop = useCloneStore((s) => s.activeStop);
+  const travel = useCloneStore((s) => s.travel);
   const [fallback, setFallback] = useState<FallbackReason | null>(null);
   const [checked, setChecked] = useState(false);
 
@@ -100,6 +102,51 @@ export default function CloneApp() {
     });
     return unsubscribe;
   }, []);
+
+  // Breakpoint chime once the camera settles on a new stop.
+  useEffect(() => {
+    if (phase !== "world" || travel || !audioEngine.isStarted) return undefined;
+    const timer = window.setTimeout(() => audioEngine.sfx("breakpoint"), 140);
+    return () => window.clearTimeout(timer);
+  }, [phase, activeStop, travel]);
+
+  // Sound-effect layer for every control: a soft hover tick on buttons, links and
+  // disclosure rows, plus a click cue for plain links (buttons carry their own).
+  useEffect(() => {
+    if (phase !== "world") return undefined;
+    const CONTROL = "button:not(:disabled), a[href], summary, [role='button']:not([aria-disabled='true'])";
+    let hovered: Element | null = null;
+
+    const onPointerOver = (event: PointerEvent) => {
+      if (event.pointerType && event.pointerType !== "mouse") return;
+      const target = event.target instanceof Element ? event.target.closest(CONTROL) : null;
+      if (!target || target === hovered) return;
+      hovered = target;
+      if (audioEngine.isStarted) audioEngine.sfx("hover");
+    };
+    const onPointerOut = (event: PointerEvent) => {
+      if (!hovered) return;
+      const next = event.relatedTarget;
+      if (!(next instanceof Node) || !hovered.contains(next)) hovered = null;
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!audioEngine.isStarted) return;
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!link || link.closest("button, [data-silent]")) return;
+      const href = link.getAttribute("href") || "";
+      if (!href || href.startsWith("#")) return;
+      audioEngine.sfx("click");
+    };
+
+    document.addEventListener("pointerover", onPointerOver, true);
+    document.addEventListener("pointerout", onPointerOut, true);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("pointerover", onPointerOver, true);
+      document.removeEventListener("pointerout", onPointerOut, true);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [phase]);
 
   // If the preloader was skipped, start audio on the first interaction.
   useEffect(() => {

@@ -74,14 +74,16 @@ const fragmentShader = /* glsl */ `
 
     vec3 sun = normalize(uSunDir);
     float sd = max(dot(dir, sun), 0.0);
-    col += uSunColor * pow(sd, 14.0) * 0.32;
-    col += uSunColor * pow(sd, 160.0) * 0.85;
+    float pulse = 1.0 + 0.08 * sin(uTime * 0.7);
+    col += uSunColor * pow(sd, 14.0) * 0.32 * pulse;
+    col += uSunColor * pow(sd, 160.0) * 0.85 * pulse;
     col += mix(uSunColor, vec3(1.0, 0.95, 0.85), 0.5) * smoothstep(0.9990, 0.99985, sd) * 1.7;
 
-    // Painterly cloud deck projected onto the sky dome.
+    // Painterly cloud deck projected onto the sky dome: two layers that visibly
+    // roll across the sun as the ride goes on.
     vec2 cuv = dir.xz / max(dir.y + 0.2, 0.06);
-    float c1 = fbm(cuv * 1.15 + vec2(uTime * 0.004, 2.4));
-    float c2 = fbm(cuv * 2.55 + vec2(-uTime * 0.006, 7.1));
+    float c1 = fbm(cuv * 1.15 + vec2(uTime * 0.018, 2.4));
+    float c2 = fbm(cuv * 2.55 + vec2(-uTime * 0.028, 7.1));
     float cloud = smoothstep(0.44, 0.74, c1 * 0.78 + c2 * 0.36);
     float cloudBand = smoothstep(0.012, 0.13, dir.y) * (1.0 - smoothstep(0.66, 0.96, dir.y));
     cloud *= cloudBand;
@@ -90,11 +92,16 @@ const fragmentShader = /* glsl */ `
     cloudCol += uSunColor * pow(sd, 5.0) * 0.42;
     col = mix(col, cloudCol, cloud * 0.86);
 
+    // High thin cirrus streaks drifting the other way for extra depth.
+    float cirrus = fbm(vec2(cuv.x * 0.55 + uTime * 0.006, cuv.y * 1.9 - uTime * 0.004) + 13.0);
+    cirrus = smoothstep(0.56, 0.86, cirrus) * smoothstep(0.08, 0.34, dir.y) * (1.0 - smoothstep(0.7, 0.98, dir.y));
+    col = mix(col, mix(uCloudLit, uHorizon, 0.35), cirrus * 0.22);
+
     // Warm haze along the horizon.
     float haze = exp(-abs(y) * 16.0);
     col = mix(col, uHorizon, haze * 0.32);
 
-    // Stars fade in for the Mysuru dusk.
+    // Stars fade in for the Mysuru dusk: two parallax layers, each twinkling.
     if (uStars > 0.01) {
       vec2 suv = dir.xz / max(dir.y + 0.42, 0.08) * 34.0;
       vec2 si = floor(suv);
@@ -102,8 +109,14 @@ const fragmentShader = /* glsl */ `
       float rnd = hash(si);
       float star = step(0.986, rnd) * smoothstep(0.36, 0.04, length(sf));
       float twinkle = 0.55 + 0.45 * sin(uTime * 2.2 + rnd * 60.0);
+      vec2 suv2 = dir.xz / max(dir.y + 0.48, 0.08) * 58.0;
+      vec2 si2 = floor(suv2);
+      vec2 sf2 = fract(suv2) - 0.5;
+      float rnd2 = hash(si2 + 7.3);
+      float star2 = step(0.992, rnd2) * smoothstep(0.3, 0.03, length(sf2));
+      float twinkle2 = 0.5 + 0.5 * sin(uTime * 3.1 + rnd2 * 90.0);
       float skyMask = smoothstep(0.1, 0.45, dir.y);
-      col += vec3(1.0, 0.93, 0.86) * star * twinkle * uStars * skyMask * 1.25;
+      col += vec3(1.0, 0.93, 0.86) * (star * twinkle * 1.25 + star2 * twinkle2 * 0.9) * uStars * skyMask;
     }
 
     // Below the horizon: settle into a muted haze so nothing flashes when flying.
