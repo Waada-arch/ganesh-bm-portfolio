@@ -423,7 +423,14 @@ async function run() {
     check("GitHub Library reports live sync and renders 2 library cards + profile CTA", /Live from GitHub/.test(gh.status) && gh.cards === 2 && gh.cta, JSON.stringify({ s: gh.status, c: gh.cards, cta: gh.cta }));
     check("GitHub Library links the 2 non-featured repos and VehicleHub's live demo", gh.repoLinks.some((href) => href.includes("/Waada-arch/VehicleHub-")) && gh.repoLinks.some((href) => href.includes("/Waada-arch/house_Predicting")) && !gh.repoLinks.some((href) => /\/Waada-arch\/v\/?$/i.test(href)), gh.repoLinks.join(" "));
     check("All 5 eligible repositories are linked across Featured + Library; /v is excluded", EXPECTED_REPOS.every((name) => [...gh.repoLinks, ...featuredLinks].some((href) => href.includes(`/Waada-arch/${name}`))), [...featuredLinks, ...gh.repoLinks].join(" "));
-    check("Library cards load their preview images", await page.evaluate(() => [...document.querySelectorAll(".clone-gh-card img")].every((img) => img.complete && img.naturalWidth > 0)));
+    await page.waitForFunction(() => {
+      const imgs = [...document.querySelectorAll(".clone-gh-card img")];
+      return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+    }, null, { timeout: 8000 }).catch(() => {});
+    check("Library cards load their preview images", await page.evaluate(() => {
+      const imgs = [...document.querySelectorAll(".clone-gh-card img")];
+      return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+    }));
     if (shotsDir) await page.screenshot({ path: join(shotsDir, "clone-1440-github.png") });
 
     const filterCount = await page.locator(".clone-gh__filter").count();
