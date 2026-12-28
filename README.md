@@ -4,6 +4,15 @@ Source for **https://ganeshbm-portfolio.netlify.app/** — the portfolio of **Ga
 
 A single-page, editorial-luxury portfolio built around an original art direction called **Warm Signal** (bone paper, ink, vermilion, electric violet and teal on dark "night" interludes). Everything on the page is written fresh from Ganesh's résumé, live project URLs and public GitHub repository metadata. No template, stock theme, or third-party owner content is used.
 
+**Two routes share this codebase:**
+
+| Route | Experience |
+|---|---|
+| `/` | **Golden Hour Karnataka** — a 3D scroll journey from a pastel golden-hour Bengaluru riverside to a Mysuru rooftop at dusk, with a scooter preloader, an avatar traveller, six stops (Home, About, Craft, Track record, Work, Contact), cinematic stripes, a manifest-style menu, original Web Audio sound, and a full no-WebGL text fallback. |
+| `/classic` (or `?classic=1`) | The original **Warm Signal** editorial page described below — always available as a fast, accessible fallback. |
+
+No runtime UI framework, CSS-in-JS library or analytics script is shipped. The only network call the clone makes at runtime is `GET /api/github-projects` (plus its own static GLB model).
+
 | | |
 |---|---|
 | **Live site** | https://ganeshbm-portfolio.netlify.app/ |
@@ -59,7 +68,10 @@ No runtime UI framework, CSS-in-JS library or analytics script is shipped. The o
 │   ├── optimize-images.mjs     # resizes/compresses raw screenshots into public/projects
 │   ├── generate-covers.mjs     # original SVG covers for Bioverse Nexus & House Price Prediction
 │   ├── generate-brand-assets.mjs # og-image.jpg + apple-touch-icon.png
-│   └── smoke-test.mjs          # Playwright end-to-end smoke test (local or --url live)
+│   ├── smoke-test.mjs          # Playwright end-to-end smoke test for the classic /classic page (local or --url live)
+│   ├── clone-smoke.mjs         # Playwright end-to-end smoke test for the 3D clone at / (105 checks)
+│   └── blender/
+│       └── build-scooter.py    # reproducible Blender 4.5 script (run via Blender MCP) → public/clone/models/scooter.glb
 ├── public/
 │   ├── projects/               # optimised WebP covers, original SVG covers, favicon, resume PDF
 │   ├── resume/Ganesh_BM_Resume.pdf
@@ -73,7 +85,15 @@ No runtime UI framework, CSS-in-JS library or analytics script is shipped. The o
 │   ├── hooks/useGitHub.ts      # live fetch, refresh, filters, abort & error handling
 │   ├── lib/motion.ts           # Lenis init, scroll lock, reveal animations, anchor scrolling
 │   ├── lib/format.ts
-│   └── styles/                 # fonts.css, base.css, sections.css, work.css, responsive.css
+│   ├── clone/                  # 3D "Golden Hour Karnataka" clone
+│   │   ├── CloneApp.tsx, clone.css, data.ts, store.ts
+│   │   ├── three/              # React Three Fiber world: Sky, Water, Landmarks, Zones, Avatar, ScooterGLB, CameraRig
+│   │   ├── ui/                 # Preloader, ScooterSvg, StaticFallback (no-WebGL + prerender target)
+│   │   ├── hud/                # Chrome (route emblems, stripe, wipe), Panels (all résumé/project panels), Overlays (menu, credits, dialog)
+│   │   ├── scroll/useJourney.ts # wheel / touch / keyboard travel
+│   │   ├── audio/AudioEngine.ts # original Web Audio ambient pad + SFX
+│   │   └── styles/             # preloader, world, panels, panels-work, overlays, static
+│   └── styles/                 # classic: fonts.css, base.css, sections.css, work.css, responsive.css
 ├── replica/                    # recon map, feature matrix, reference screens (not deployed)
 └── design-system/              # design tokens + guidelines (not deployed)
 ```
@@ -92,8 +112,11 @@ Build and preview the production bundle:
 ```bash
 npm run build      # prebuild GitHub sync → tsc -b → vite build → postbuild prerender
 npm run preview    # http://localhost:4173
-npm run test:e2e   # Playwright smoke test against dist/ with a stub API (needs Chrome/Edge/Chromium)
+npm run test:e2e   # classic /classic smoke test (95 checks) against dist/ with a stub API
+npm run test:clone # 3D clone smoke test (105 checks) against dist/ with a stub API
 ```
+
+Both suites use `playwright-core` and expect a local Chrome/Edge/Chromium (or `CHROME_PATH`). Pass `--url https://ganeshbm-portfolio.netlify.app` to run them against a deployed site, and `--shots` to write screenshots to `.playwright-mcp/`.
 
 `npm run build` uses headless Chromium once, for `scripts/prerender.mjs`. It looks for `CHROME_PATH` / `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, then Playwright's browser cache, then an installed Chrome or Edge. The prerender is best-effort: if no browser is found (for example on a minimal CI image) it logs a warning and leaves the standard Vite HTML in place, so the build still succeeds and React renders client-side. Netlify's build image does not ship Chromium by default, so a Git-triggered build there skips prerender; deploying a locally built `dist/` (as this release did) includes the prerendered HTML.
 
@@ -165,6 +188,23 @@ node scripts/smoke-test.mjs --url https://ganeshbm-portfolio.netlify.app --shots
 ```
 
 `--shots [dir]` additionally writes viewport and full-page screenshots. The script uses `playwright-core` and expects a local Chrome/Edge/Chromium (or `CHROME_PATH`).
+
+### Clone smoke test (`npm run test:clone`)
+
+`scripts/clone-smoke.mjs` runs 105 checks against the built `dist/` with a stub `/api/github-projects`:
+
+- preloader counter → 100 → START unlocks, 5 truthful proof badges, scooter illustration, START enters the world;
+- WebGL canvas, 4 route emblems, locator, rail, home panel, scroll pill, first cinematic stripe;
+- wheel / next-button / route-emblem / keyboard / touch travel across all six stops; every cinematic title line fits (`scrollWidth <= clientWidth`); Profiles, AI & ML, AI Agents loop, Experience, Education, Featured, GitHub Library, Contact panels and tabs; language filters; refresh; project dialog open/Esc/focus restore; copy email; credits; sound toggle; menu overlay focus and wheel guard;
+- layouts at 1440 / 1024 / 768 / 390 px with no horizontal overflow; mobile menu and panel fit; scroll pill clears the route emblems;
+- reduced motion (`?quality=low`) skips the preloader and keeps the agent loop manual;
+- API failure → cached snapshot notice, two library cards, "Try again" retry;
+- WebGL disabled → complete static fallback with every résumé section, one `h1`, alt text, named controls, fitted hero title;
+- `/classic` and `?classic=1` still render the Warm Signal page; prerendered HTML carries the full text for crawlers; `robots.txt` and `sitemap.xml` are served; no asset is loaded from the reference site.
+
+### 3D assets & Blender MCP
+
+`public/clone/models/scooter.glb` is an original 111-part retro scooter modelled from primitives in Blender 4.5.10 LTS through the Blender MCP addon and exported with Y-up orientation (`scripts/blender/build-scooter.py` is the reproducible source). `ScooterGLB.tsx` loads it with Suspense and an error boundary; if the GLB fails the procedural `ScooterModel` renders instead. The world, avatar, landmarks, route emblems and sounds are original procedural code — nothing is downloaded from any third-party portfolio.
 
 ## Deployment
 

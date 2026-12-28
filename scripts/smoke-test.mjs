@@ -217,10 +217,12 @@ async function run() {
   if (!existsSync(join(dist, "index.html")) && !liveUrlArg) {
     throw new Error("dist/index.html not found — run `npm run build` first or pass --url.");
   }
-  const baseUrl = liveUrlArg ? liveUrlArg.replace(/\/+$/, "") + "/" : await startLocalServer();
+  // The original "Warm Signal" portfolio now lives behind /classic; every selector below
+  // still targets it, so the regression suite navigates to that route.
+  const baseUrl = liveUrlArg ? `${liveUrlArg.replace(/\/+$/, "")}/classic` : `${await startLocalServer()}classic`;
   const origin = new URL(baseUrl).origin;
   const isLocal = !liveUrlArg;
-  console.log(`\nSmoke test → ${baseUrl}${shotsDir ? `  (screenshots → ${shotsDir})` : ""}\n`);
+  console.log(`\nSmoke test (classic /classic) → ${baseUrl}${shotsDir ? `  (screenshots → ${shotsDir})` : ""}\n`);
 
   const executablePath = await findBrowser();
   if (!executablePath) throw new Error("No Chromium binary found. Set CHROME_PATH or install Chrome/Chromium.");

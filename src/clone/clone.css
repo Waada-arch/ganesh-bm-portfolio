@@ -1,0 +1,116 @@
+/* ==========================================================================
+   Ganesh BM — "Golden Hour Karnataka" 3D journey
+   All selectors are scoped (.clone-*, .preloader, .sf, .cinematic-stripe) so
+   the classic portfolio at /classic keeps its own styles untouched.
+   ========================================================================== */
+@import "./styles/preloader.css";
+@import "./styles/world.css";
+@import "./styles/panels.css";
+@import "./styles/panels-work.css";
+@import "./styles/overlays.css";
+@import "./styles/static.css";
+
+@font-face {
+  font-family: "Zen Dots";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../node_modules/@fontsource/zen-dots/files/zen-dots-latin-400-normal.woff2") format("woff2");
+}
+
+html[data-mode="clone"] {
+  background: #e4e4e4;
+  scrollbar-color: rgba(120, 94, 112, 0.45) transparent;
+}
+
+html[data-mode="clone"] body {
+  background: #e4e4e4;
+  color: #2a202c;
+}
+
+html[data-mode="classic"] {
+  background: #ece7dd;
+}
+
+.clone-app,
+.preloader,
+.sf,
+.clone-boot {
+  --c-ink: #2a202c;
+  --c-plum: #3a2b3d;
+  --c-mauve: #8b7082;
+  --c-mauve-deep: #5c4655;
+  --c-cream: #fff4e8;
+  --c-peach: #ffd2a8;
+  --c-coral: #ff9d7a;
+  --c-gold: #ffc67d;
+  --c-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --c-display: "Syne Variable", "Syne", "Trebuchet MS", sans-serif;
+  --c-body: "Space Grotesk Variable", "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --c-serif: "Instrument Serif", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --c-tech: "Zen Dots", "Syne Variable", "Syne", sans-serif;
+  --c-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.clone-app *,
+.preloader *,
+.sf * {
+  box-sizing: border-box;
+}
+
+:where(.clone-app, .preloader, .sf) button {
+  font: inherit;
+  color: inherit;
+}
+
+:where(.clone-app, .preloader, .sf) :focus-visible {
+  outline: 2px solid #ffd2a8;
+  outline-offset: 3px;
+}
+
+.sf :focus-visible {
+  outline-color: #7a5a72;
+}
+
+.mono {
+  font-family: var(--c-mono, var(--font-mono));
+}
+
+.serif {
+  font-family: var(--c-serif, var(--font-serif));
+}
+
+.clone-boot {
+  position: fixed;
+  inset: 0;
+  background: #e4e4e4;
+}
+
+.clone-skip {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #2a202c;
+  color: #fff4e8;
+  font-size: 12px;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+
+.clone-skip:focus-visible {
+  top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clone-app *,
+  .preloader *,
+  .sf * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

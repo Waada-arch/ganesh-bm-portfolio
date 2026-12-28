@@ -168,8 +168,9 @@ async function main() {
     });
     const page = await context.newPage();
 
-    // Skip the intro, and serve a static CSS orb for the snapshot (the real WebGL scene
-    // is created when React mounts in the visitor's browser).
+    // With WebGL disabled the clone renders its complete StaticFallback (the same snapshot
+    // that doubles as the no-WebGL page), so crawlers get every résumé section as real HTML.
+    // The classic /classic build uses the sessionStorage flag to skip its intro.
     await page.addInitScript(() => {
       try {
         sessionStorage.setItem("gbm-intro-seen", "1");
@@ -187,15 +188,26 @@ async function main() {
     page.on("pageerror", (error) => consoleErrors.push(String(error)));
 
     await page.goto(baseUrl, { waitUntil: "networkidle", timeout: 45000 });
-    await page.waitForSelector("#work .feature", { timeout: 10000 }).catch(() => {});
-    await page.waitForSelector(".gh__status-dot.is-live", { timeout: 5000 }).catch(() => {});
+    await page.waitForSelector(".sf", { timeout: 10000 }).catch(() => {});
+    await page.waitForSelector(".sf #work", { timeout: 5000 }).catch(() => {});
     await page.evaluate(() => document.fonts?.ready);
     await page.waitForTimeout(350);
 
     const html = await page.content();
     const content = html.startsWith("<!DOCTYPE html>") || html.startsWith("<!doctype html>") ? html : `<!DOCTYPE html>\n${html}`;
 
-    const checks = ["Ganesh BM", "TrafficSense AI", "AI &amp; Machine Learning", "GitHub Projects", "Education"];
+    const checks = [
+      "static-fallback",
+      "Ganesh BM",
+      "TrafficSense AI",
+      "AI &amp; Machine Learning",
+      "GitHub Projects",
+      "Education",
+      "Work Experience",
+      "Bioverse Nexus",
+      "Flying AI Learning Villa",
+      "ganeshagbm24@gmail.com"
+    ];
     const missing = checks.filter((needle) => !content.includes(needle));
     if (missing.length) {
       console.warn(`[prerender] Some expected text was not found (${missing.join(", ")}); keeping generated file anyway.`);
